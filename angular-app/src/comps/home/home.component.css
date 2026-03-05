@@ -1,0 +1,977 @@
+/* --- 1. הגדרות צבעים ובסיס --- */
+:host { 
+  --yummi-red: #f1464c;
+  --dark: #1a1a1a;
+  --peach-deep: #ffb5a7;
+  --pink-bright: #ff4d6d;
+  --hot-pink: #ff006e;
+  display: block;
+  width: 100%;
+}
+
+* { 
+  margin: 0; 
+  padding: 0; 
+  box-sizing: border-box; 
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  height: 100%;
+}
+
+/* --- 2. אנימציית כניסה --- */
+.home-wrapper { 
+  width: 100%;
+  opacity: 0;
+  animation: elegantFadeIn 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes elegantFadeIn {
+  from { opacity: 0; filter: blur(15px); transform: translateY(10px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+/* --- 3. HERO SECTION --- */
+.hero-section {
+  position: relative;
+  height: 100vh; 
+  width: 100%;
+  overflow: hidden; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-slides, .slide { 
+  position: absolute; 
+  inset: 0; 
+  width: 100%; 
+  height: 100%; 
+}
+
+.slide { 
+  background-size: cover; 
+  background-position: center; 
+  opacity: 0; 
+  transition: opacity 1.5s ease-in-out, transform 8s linear;
+  transform: scale(1.1);
+}
+
+.slide.active { 
+  opacity: 1; 
+  transform: scale(1);
+}
+
+.hero-overlay { 
+  position: absolute; 
+  z-index: 10; 
+  inset: 0;
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  pointer-events: none;
+}
+
+.glass-black-box { 
+  background: rgba(0, 0, 0, 0.6); 
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: #fff; 
+  padding: 40px 60px; 
+  border-radius: 40px; 
+  text-align: center; 
+  max-width: 700px; 
+  pointer-events: auto;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+}
+
+.typing-text {
+  display: inline-block; 
+  overflow: hidden; 
+  border-left: .15em solid var(--yummi-red); 
+  white-space: nowrap; 
+  font-weight: 900; 
+  font-size: 2.8rem; 
+  width: 0;
+  animation: typing 1.5s steps(30, end) forwards, blink 0.8s step-end infinite;
+}
+
+@keyframes typing { from { width: 0 } to { width: 100% } }
+@keyframes blink { from, to { border-color: transparent } 50% { border-color: var(--yummi-red); } }
+
+/* --- 4. ניוזלטר מעוצב חדש - בסגנון מודרני --- */
+.newsletter-overlay { 
+  position: fixed; 
+  top: 0; 
+  left: 0;
+  width: 100vw; 
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.85); 
+  z-index: 9999999; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  backdrop-filter: blur(12px);
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.newsletter-modal-pink { 
+  background: linear-gradient(135deg, var(--white) 0%, rgb(88, 80, 80) 50%, var(--gold) 100%);
+  color: #000000; 
+  padding: 50px 45px; 
+  text-align: center; 
+  width: 90%; 
+  max-width: 520px; 
+  position: relative; 
+  border-radius: 30px; 
+  box-shadow: 
+    0 40px 80px gol,
+    0 0 0 1px rgba(114, 109, 109, 0.2) inset;
+  animation: popShow 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+  overflow: hidden;
+}
+
+.newsletter-modal-pink::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.newsletter-body {
+  position: relative;
+  z-index: 2;
+}
+
+.close-btn-x { 
+  position: absolute; 
+  top: -18px; 
+  right: -18px; 
+  background: #fff; 
+  border: none;
+  color: var(--hot-pink); 
+  width: 45px; 
+  height: 45px; 
+  border-radius: 50%;
+  font-size: 1.4rem; 
+  font-weight: bold; 
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.close-btn-x:hover {
+  transform: rotate(90deg) scale(1.1);
+  background: var(--hot-pink);
+  color: white;
+}
+
+.badge-newsletter {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.newsletter-modal-pink h2 { 
+  font-size: 2.2rem; 
+  margin-bottom: 15px; 
+  line-height: 1.3; 
+  font-weight: 900;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.newsletter-desc {
+  font-size: 1.1rem; 
+  margin-bottom: 35px; 
+  line-height: 1.6;
+  opacity: 0.95;
+}
+
+.auth-group {
+  margin-bottom: 30px;
+}
+
+.btn-auth-main {
+  background: #fff; 
+  color: var(--hot-pink); 
+  border: none;
+  width: 100%; 
+  padding: 18px; 
+  border-radius: 15px;
+  font-size: 1.2rem; 
+  font-weight: 800; 
+  cursor: pointer;
+  margin-bottom: 20px; 
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-auth-main::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 0, 110, 0.1);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.btn-auth-main:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+.btn-auth-main:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+}
+
+.auth-links { 
+  display: flex; 
+  justify-content: center; 
+  align-items: center;
+  gap: 15px; 
+}
+
+.auth-link { 
+  background: none; 
+  border: none; 
+  color: rgba(255, 255, 255, 0.9); 
+  text-decoration: none;
+  cursor: pointer; 
+  font-size: 1rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  padding: 5px 10px;
+  border-radius: 8px;
+}
+
+.auth-link:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.sep {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.mini-subscribe {
+  margin-top: 30px;
+  padding-top: 25px;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.mini-subscribe span {
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 15px;
+  opacity: 0.9;
+}
+
+.mini-input-wrap {
+  display: flex;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 5px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.mini-input {
+  flex: 1;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 1rem;
+  outline: none;
+}
+
+.mini-btn {
+  background: var(--dark);
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.mini-btn:hover {
+  background: #000;
+  transform: scale(1.05);
+}
+
+/* --- 5. עיצוב שאר הדף --- */
+.marquee-text { 
+  background: var(--dark); 
+  color: #fff; 
+  padding: 25px 0; 
+  overflow: hidden; 
+}
+
+.marquee-inner { 
+  display: flex; 
+  white-space: nowrap; 
+  animation: marquee 40s linear infinite; 
+}
+
+.marquee-inner span {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+@keyframes marquee { 
+  0% { transform: translateX(0%); } 
+  100% { transform: translateX(-50%); } 
+}
+
+.creative-section {
+  padding: 100px 0;
+}
+
+.info-layout { 
+  display: grid; 
+  grid-template-columns: 1fr 1fr; 
+  gap: 60px; 
+  align-items: center; 
+}
+
+.pink-gradient-text {
+  background: linear-gradient(90deg, var(--pink-bright), #ff8fa3);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 5rem; 
+  font-weight: 950;
+  line-height: 1.1;
+}
+
+.large-desc {
+  font-size: 1.3rem;
+  color: #666;
+  margin-top: 20px;
+  line-height: 1.6;
+}
+
+.img-stack { 
+  position: relative; 
+  height: 480px; 
+}
+
+.stack-img { 
+  position: absolute; 
+  border-radius: 25px; 
+  width: 320px; 
+  height: 400px; 
+  object-fit: cover; 
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  transition: transform 0.3s ease;
+}
+
+.stack-img:hover {
+  transform: scale(1.05);
+}
+
+.img-1 { 
+  right: 0; 
+  top: 0; 
+  z-index: 2; 
+}
+
+.img-2 { 
+  left: 0; 
+  bottom: 0; 
+  transform: rotate(-7deg); 
+  z-index: 1; 
+}
+
+.floating-circle {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--yummi-red);
+  color: white;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.2rem;
+  z-index: 3;
+  box-shadow: 0 10px 30px rgba(241, 70, 76, 0.4);
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-20px); }
+}
+
+/* --- המתכונים של השבוע --- */
+.recipes-weekly {
+  padding: 80px 0;
+  background: linear-gradient(180deg, #fff 0%, #fafafa 100%);
+}
+
+.recipes-weekly h2 {
+  font-size: 3rem;
+  text-align: center;
+  margin-bottom: 50px;
+  color: var(--dark);
+  font-weight: 900;
+}
+
+.recipe-cards-grid { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+  gap: 30px; 
+}
+
+.yummi-card { 
+  background: #fff; 
+  border-radius: 25px; 
+  overflow: hidden; 
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+  border: 1px solid #eee;
+  cursor: pointer;
+  position: relative;
+}
+
+.yummi-card:hover { 
+  transform: translateY(-15px); 
+  box-shadow: 0 25px 50px rgba(241, 70, 76, 0.2); 
+}
+
+.yummi-card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.yummi-card:hover img {
+  transform: scale(1.1);
+}
+
+.fav-icon {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  cursor: pointer;
+  z-index: 5;
+  transition: all 0.3s ease;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.fav-icon:hover {
+  transform: scale(1.2);
+  background: var(--yummi-red);
+}
+
+.card-body {
+  padding: 20px;
+}
+
+.card-body h3 {
+  font-size: 1.4rem;
+  margin-bottom: 10px;
+  color: var(--dark);
+}
+
+.card-body p {
+  color: #666;
+  font-size: 0.95rem;
+  margin-bottom: 15px;
+}
+
+.rating-stars {
+  display: flex;
+  gap: 5px;
+  font-size: 1.3rem;
+}
+
+.rating-stars span {
+  cursor: pointer;
+  color: #ddd;
+  transition: all 0.2s ease;
+}
+
+.rating-stars span.active,
+.rating-stars span:hover {
+  color: #ffd700;
+  transform: scale(1.2);
+}
+
+/* --- אזור יצירת קשר --- */
+.contact-peach-section { 
+  background: var(--peach-deep); 
+  padding: 100px 0; 
+}
+
+.peach-box {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 50px;
+  align-items: center;
+}
+
+.dark-title {
+  font-size: 3rem;
+  color: var(--dark);
+  font-weight: 900;
+  line-height: 1.2;
+  margin-bottom: 15px;
+}
+
+.peach-content p {
+  font-size: 1.2rem;
+  color: #555;
+}
+
+.square-design { 
+  background: #fff; 
+  padding: 40px; 
+  border: 4px solid var(--dark); 
+  box-shadow: 15px 15px 0px var(--dark);
+  border-radius: 10px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.rect-input { 
+  width: 100%; 
+  padding: 15px; 
+  border: 2px solid var(--dark); 
+  font-size: 1rem;
+  border-radius: 5px;
+  font-family: inherit;
+}
+
+.rect-input:focus {
+  outline: none;
+  border-color: var(--yummi-red);
+}
+
+.btn-black-submit {
+  background: var(--dark); 
+  color: #fff; 
+  border: none;
+  padding: 18px 40px; 
+  font-weight: bold; 
+  cursor: pointer; 
+  width: 100%;
+  font-size: 1.1rem;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+  margin-top: 10px;
+}
+
+.btn-black-submit:hover {
+  background: var(--yummi-red);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+/* --- אלמנטים כלליים --- */
+.container { 
+  max-width: 1200px; 
+  margin: auto; 
+  padding: 0 20px; 
+}
+
+.fade-slide { 
+  opacity: 0; 
+  transform: translateY(40px); 
+  transition: 1s ease-out; 
+}
+
+.fade-slide.active { 
+  opacity: 1; 
+  transform: translateY(0); 
+}
+
+.btn-main { 
+  display: inline-block;
+  background: var(--yummi-red); 
+  color: #fff; 
+  border: none; 
+  padding: 18px 45px; 
+  border-radius: 50px; 
+  font-weight: bold; 
+  cursor: pointer; 
+  transition: all 0.3s ease;
+  text-decoration: none;
+  font-size: 1.1rem;
+  margin-top: 20px;
+  box-shadow: 0 10px 30px rgba(241, 70, 76, 0.3);
+}
+
+.btn-main:hover { 
+  background: #fff; 
+  color: var(--yummi-red); 
+  transform: translateY(-3px);
+  box-shadow: 0 15px 40px rgba(241, 70, 76, 0.4);
+}
+
+/* --- הודעת התחברות --- */
+.login-toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background: var(--dark);
+  color: white;
+  padding: 15px 25px;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  z-index: 10000;
+  animation: slideIn 0.5s ease;
+}
+
+@keyframes slideIn {
+  from { 
+    transform: translateX(400px); 
+    opacity: 0; 
+  }
+  to { 
+    transform: translateX(0); 
+    opacity: 1; 
+  }
+}
+
+/* --- אנימציית פופ לניוזלטר --- */
+@keyframes popShow {
+  0% { 
+    transform: scale(0.5); 
+    opacity: 0; 
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% { 
+    transform: scale(1); 
+    opacity: 1; 
+  }
+}
+
+/* --- רספונסיביות --- */
+@media (max-width: 768px) {
+  .info-layout,
+  .peach-box {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  
+  .pink-gradient-text {
+    font-size: 3rem;
+  }
+  
+  .glass-black-box {
+    padding: 30px 40px;
+  }
+  
+  .typing-text {
+    font-size: 2rem;
+  }
+  
+  .newsletter-modal-pink {
+    padding: 40px 30px;
+  }
+  
+  .newsletter-modal-pink h2 {
+    font-size: 1.8rem;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+.hero-search-wrapper {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 50px;
+  padding: 6px;
+  max-width: 420px;
+  margin: 25px auto 0;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+  border: 2px solid #000;
+}
+
+.hero-search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 14px 18px;
+  font-size: 1.05rem;
+  border-radius: 50px;
+  color: #000;
+}
+
+.hero-search-input::placeholder {
+  color: #999;
+}
+
+.hero-search-btn {
+  background: linear-gradient(135deg, #000, #d4af37);
+  color: #fff;
+  border: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 0 rgba(212, 175, 55, 0.6);
+}
+
+.hero-search-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.9);
+}
+.newsletter-overlay {
+  position: fixed;   /* חזרנו ל-fixed */
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+/* --- עיצוב רשימת תוצאות החיפוש הצפה --- */
+.hero-search-wrapper {
+  position: relative; /* מאפשר לרשימה לצוף בדיוק מתחת לתיבה */
+}
+
+.search-results-dropdown {
+  position: absolute;
+  top: 100%; /* מופיע בדיוק מתחת לתיבת הקלט */
+  left: 0;
+  right: 0;
+  background: white;
+  border-radius: 12px;
+  margin-top: 8px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  z-index: 1000;
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.search-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 15px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.search-item:last-child {
+  border-bottom: none;
+}
+
+.search-item:hover {
+  background-color: #fff5f7; /* גוון ורדרד עדין שמתאים לעיצוב שלך */
+}
+
+.mini-search-img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-left: 15px; /* רווח בצד שמאל בגלל ה-RTL */
+}
+
+.search-item-title {
+  font-size: 1rem;
+  color: #333;
+  font-weight: 500;
+}
+
+/* עיצוב הגלגלת בתוצאות החיפוש */
+.search-results-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+.search-results-dropdown::-webkit-scrollbar-thumb {
+  background: #ffb7c5;
+  border-radius: 10px;
+}
+/* --- משתנים וכללי --- */
+
+
+/* --- המילים הזזות - מהירות כפולה --- */
+
+
+/* --- ברכת שלום למשתמש --- */
+.user-greeting {
+    font-size: 1.2rem;
+    color: var(--yummi-red);
+    font-weight: 700;
+    margin-bottom: 10px;
+    animation: fadeInDown 0.5s ease;
+}
+
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- ניוזלטר מעוצב וקטן יותר --- */
+.newsletter-modal-compact {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    width: 380px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    border: 4px solid var(--yummi-red);
+}
+
+.badge-mini {
+    background: var(--yummi-red);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+
+.mini-subscribe-box {
+    margin: 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mini-input {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+}
+
+.mini-btn {
+    background: var(--dark);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.mini-btn:hover { background: var(--yummi-red); }
+
+.auth-quick-links {
+    margin-top: 15px;
+    font-size: 0.9rem;
+}
+
+.auth-quick-links button {
+    background: none;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    margin: 0 5px;
+}
+
+/* --- פוטר AliExpress --- */
+.ae-footer {
+    background: var(--ae-gray);
+    padding: 40px 0 20px;
+    border-top: 1px solid #ddd;
+    font-family: Arial, sans-serif;
+}
+
+.ae-container { max-width: 1200px; margin: auto; padding: 0 20px; }
+
+.ae-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 30px;
+}
+
+.ae-col h4 { color: #333; margin-bottom: 15px; font-size: 1rem; }
+
+.ae-col ul { list-style: none; padding: 0; }
+
+.ae-col ul li { margin-bottom: 8px; }
+
+.ae-col ul li a { color: #4e4848; text-decoration: none; font-size: 0.9rem; }
+
+.ae-col ul li a:hover { color: var(--yummi-red); }
+
+.ae-bottom {
+    text-align: center;
+    padding-top: 20px;
+    font-size: 0.8rem;
+    color: #745a5a;
+}
+
+.ae-social-icons span { font-size: 1.5rem; margin-right: 10px; cursor: pointer; }
+
+/* גלילה חלקה */
+html { scroll-behavior: smooth; }
+
+/* שאר ה-CSS הקודם נשמר כאן... */
+.home-wrapper { opacity: 0; animation: elegantFadeIn 1.5s forwards; }
+@keyframes elegantFadeIn { to { opacity: 1; } }
+.hero-section { height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;}
+/* ... (כל שאר ה-CSS שסיפקת נשאר ללא שינוי כדי לשמור על העיצוב) */

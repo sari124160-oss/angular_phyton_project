@@ -1,0 +1,58 @@
+<div class="edit-wrapper" dir="rtl" *ngIf="!isLoading">
+  <div class="edit-card">
+    <div class="edit-header">
+      <span class="sub-title">MANAGEMENT</span>
+      <h2>עריכת מתכון: <span class="gold-text">{{ recipeData.title }}</span></h2>
+      <div class="title-divider"></div>
+    </div>
+    
+    <form (ngSubmit)="saveChanges()" #editForm="ngForm" class="edit-form">
+      
+      <div class="form-group floating">
+        <label>שם המתכון המרגש שלך</label>
+        <input type="text" [(ngModel)]="recipeData.title" name="title" required placeholder="לדוגמא: עוגת גבינה מלכותית">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>זמן הכנה (דקות)</label>
+          <div class="input-with-icon">
+            <input type="number" [(ngModel)]="recipeData.prep_time" name="prep_time">
+            <span class="icon">🕒</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>סוג הכשרות</label>
+          <select [(ngModel)]="recipeData.type" name="type">
+            <option value="Parve">פרווה</option>
+            <option value="Dairy">חלבי</option>
+            <option value="Meat">בשרי</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>סיפור קצר על המנה (תיאור)</label>
+        <textarea [(ngModel)]="recipeData.description" name="description" rows="3" placeholder="ספרי בכמה מילים מה מיוחד במתכון הזה..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>שלבי ההכנה</label>
+        <textarea [(ngModel)]="recipeData.instructions" name="instructions" rows="8" placeholder="שלב 1: מחממים תנור..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-save" [disabled]="!editForm.form.valid">
+          <span class="btn-content">💾 שמור שינויים</span>
+        </button>
+        <button type="button" class="btn-cancel" (click)="cancel()">ביטול וחזרה</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div *ngIf="isLoading" class="loader-overlay">
+  <div class="boutique-spinner"></div>
+  <p>מעדכן נתונים מהגלריה...</p>
+</div>

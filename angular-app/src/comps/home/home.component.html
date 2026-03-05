@@ -1,0 +1,167 @@
+<div class="home-wrapper" dir="rtl">
+  <section class="hero-section">
+    <div class="hero-slides">
+      <div *ngFor="let img of heroImages; let i = index"
+           class="slide"
+           [style.background-image]="'url(' + img + ')'"
+           [class.active]="i === currentHero"></div>
+    </div>
+
+    <div class="hero-overlay">
+      <div class="glass-black-box">
+        <div class="user-greeting" *ngIf="currentUser">שלום ל{{currentUser.username || currentUser.first_name}} 👋</div>
+        
+        <h1 class="typing-text">המטבח שלכם, הסיפור שלנו</h1>
+        <p>מתכונים ביתיים שכל אחד יכול להכין</p>
+
+        <div class="hero-search-wrapper">
+          <input
+            type="text"
+            placeholder="חיפוש מתכון..."
+            [(ngModel)]="searchTerm"
+            (input)="onSearchChange()"
+            class="hero-search-input"
+          />
+
+          <div class="search-results-dropdown" *ngIf="showSearchResults && filteredRecipes.length > 0">
+            <div *ngFor="let r of filteredRecipes" (click)="goToRecipe(r.id)" class="search-item">
+              <img [src]="'http://127.0.0.1:5000/uploads/' + r.image_path" class="mini-search-img">
+              <span class="search-item-title">{{r.title}}</span>
+            </div>
+          </div>
+
+          <button class="hero-search-btn">🔍</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee-text">
+    <div class="marquee-inner">
+      <span> • השראה יומיומית • מתכונים של הקהילה • טיפים מהשף • 100% טעם של בית • </span>
+      <span> • השראה יומיומית • מתכונים של הקהילה • טיפים מהשף • 100% טעם של בית • </span>
+    </div>
+  </div>
+
+  <section class="creative-section container fade-slide">
+    <div class="info-layout">
+      <div class="info-text">
+        <h2 class="styled-title">
+          <span class="pink-gradient-text">לבשל.</span><br>
+          <span class="pink-gradient-text">להתרגש.</span><br>
+          <span class="pink-gradient-text">לשתף.</span>
+        </h2>
+        <p class="large-desc">נמאס לכם לחפש שעות מה לבשל? כאן תמצאו את המתכונים הכי חמים מהשבוע האחרון.</p>
+      </div>
+      <div class="info-visual">
+        <div class="img-stack">
+          <img src="/home1.jpg" class="stack-img img-1">
+          <img src="/home2.jpg" class="stack-img img-2">
+          <div class="floating-circle">NEW</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="recipes-weekly container fade-slide">
+    <h2>הנבחרת של השבוע 🍲</h2>
+    <div class="recipe-cards-grid">
+      <div class="yummi-card" *ngFor="let r of recentRecipes" [routerLink]="['/recipe', r.id]">
+        <div class="fav-icon" (click)="toggleFavorite(r, $event)">❤️</div>
+        <img [src]="'http://127.0.0.1:5000/uploads/' + r.image_path">
+        <div class="card-body">
+          <h3>{{r.title}}</h3>
+          <p>{{r.prep_time}} דקות הכנה</p>
+          <div class="rating-stars" (click)="$event.stopPropagation()">
+            <span *ngFor="let s of [1,2,3,4,5]" (click)="rateRecipe(r.id, s)" [class.active]="s <= r.user_rating">★</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact-peach-section fade-slide">
+    <div class="container peach-box">
+      <div class="peach-content">
+        <h2 class="dark-title">יש לכם שאלה? <br>דברו איתנו!</h2>
+        <p>אנחנו כאן לכל הצעה, שאלה או שיתוף פעולה.</p>
+      </div>
+      <div class="form-wrapper">
+        <form class="modern-form square-design">
+          <div class="form-row">
+            <input type="text" placeholder="שם מלא" class="rect-input" #userName>
+            <input type="email" placeholder="אימייל" class="rect-input" #userEmail>
+          </div>
+          <textarea placeholder="מה תרצו לכתוב לנו?" rows="4" class="rect-input" #userMsg></textarea>
+          <button type="button" class="btn-black-submit" (click)="sendContactEmail(userName.value, userEmail.value, userMsg.value)">
+            שליחת הודעה
+            <div class="contact-success" *ngIf="contactSuccess">תודה על פנייתך 💖 ניצור קשר בהקדם</div>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div class="newsletter-overlay" *ngIf="showNewsletter" (click)="closeNewsletter()">
+    <div class="newsletter-modal-compact" (click)="$event.stopPropagation()">
+      <button class="close-btn-x" (click)="closeNewsletter()">✕</button>
+      <div class="newsletter-body">
+        <span class="badge-mini">EXCLUSIVE</span>
+        <h2>מתנת הצטרפות 🎁</h2>
+        <p>קבלו את ספר המתכונים הדיגיטלי שלנו ישירות למייל!</p>
+
+        <div class="mini-subscribe-box">
+          <input type="email" [(ngModel)]="newsletterEmail" placeholder="האימייל שלך..." class="mini-input">
+          <button (click)="submitNewsletter()" class="mini-btn">שלחו לי!</button>
+        </div>
+
+        <div class="auth-quick-links">
+          <button (click)="goToAuth('register')">הרשמה מלאה</button>
+          <span>|</span>
+          <button (click)="closeNewsletter()">המשך כאורח</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="ae-footer">
+  <div class="ae-container">
+    <div class="ae-grid">
+      <div class="ae-col">
+        <h4>קניות בטוחות</h4>
+        <ul>
+          <li><a href="#">מרכז עזרה</a></li>
+          <li><a href="#">הגנת הקונה</a></li>
+          <li><a href="#">דיווח על הפרה</a></li>
+        </ul>
+      </div>
+      <div class="ae-col">
+        <h4>הקהילה שלנו</h4>
+        <ul>
+          <li><a href="#">בלוג המתכונים</a></li>
+          <li><a href="#">פורום בשלנים</a></li>
+          <li><a href="#">תחרויות שבועיות</a></li>
+        </ul>
+      </div>
+      <div class="ae-col">
+        <h4>עזרו לנו להשתפר</h4>
+        <ul>
+          <li><a href="#">שירות לקוחות</a></li>
+          <li><a href="#">סקר שביעות רצון</a></li>
+          <li><a href="#">צור קשר</a></li>
+        </ul>
+      </div>
+      <div class="ae-col social">
+        <h4>עקבו אחרינו</h4>
+        <div class="ae-social-icons">
+          <span>📘</span> <span>📷</span> <span>🐦</span> <span>▶️</span>
+        </div>
+      </div>
+    </div>
+    <div class="ae-bottom">
+      <p>שילוב טעמים מודה לכם על שיתופים ,ביקורים והמון פידבק</p>
+      <p class="copy">כל הזכויות שמורות.</p>
+    </div>
+  </div>
+</footer>

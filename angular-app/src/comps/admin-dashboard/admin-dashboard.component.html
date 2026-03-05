@@ -1,0 +1,318 @@
+<div class="admin-container" dir="rtl">
+  
+  <!-- כותרת מנהל -->
+  <div class="admin-header">
+    <div class="header-content">
+      <div class="icon-badge">👨‍💼</div>
+      <div>
+        <h1>לוח בקרה - {{ currentUser.username }}</h1>
+        <p class="subtitle">ניהול מלא של מתכונים, משתמשים ותוכן</p>
+      </div>
+    </div>
+    <button class="refresh-btn" (click)="refreshData()">
+      <span class="refresh-icon">🔄</span>
+      רענן נתונים
+    </button>
+  </div>
+
+  <!-- טאבים מורחבים -->
+  <div class="admin-tabs">
+    <button 
+      [class.active]="activeTab === 'overview'" 
+      (click)="activeTab = 'overview'"
+      class="tab-btn">
+      <span class="tab-icon">📊</span>
+      סקירה כללית
+    </button>
+    <button 
+      [class.active]="activeTab === 'pending-recipes'" 
+      (click)="activeTab = 'pending-recipes'"
+      class="tab-btn">
+      <span class="tab-icon">⏳</span>
+      מתכונים לאישור
+      <span class="badge" *ngIf="pendingRecipes.length > 0">{{ pendingRecipes.length }}</span>
+    </button>
+    <button 
+      [class.active]="activeTab === 'all-recipes'" 
+      (click)="activeTab = 'all-recipes'"
+      class="tab-btn">
+      <span class="tab-icon">📚</span>
+      כל המתכונים
+    </button>
+    <button 
+      [class.active]="activeTab === 'pending-users'" 
+      (click)="activeTab = 'pending-users'"
+      class="tab-btn">
+      <span class="tab-icon">📝</span>
+      בקשות משתמשים
+      <span class="badge" *ngIf="pendingUsers.length > 0">{{ pendingUsers.length }}</span>
+    </button>
+    <button 
+      [class.active]="activeTab === 'all-users'" 
+      (click)="activeTab = 'all-users'"
+      class="tab-btn">
+      <span class="tab-icon">👥</span>
+      כל המשתמשים
+    </button>
+  </div>
+
+  <!-- ==================== סקירה כללית ==================== -->
+  <div class="tab-content" *ngIf="activeTab === 'overview'">
+    <div class="stats-dashboard">
+      <div class="stat-card total">
+        <div class="stat-icon">📚</div>
+        <div class="stat-info">
+          <div class="stat-number">{{ stats.approved_recipes }}</div>
+          <div class="stat-label">מתכונים מפורסמים</div>
+        </div>
+      </div>
+
+      <div class="stat-card users">
+        <div class="stat-icon">👥</div>
+        <div class="stat-info">
+          <div class="stat-number">{{ stats.total_users }}</div>
+          <div class="stat-label">משתמשים רשומים</div>
+        </div>
+      </div>
+
+      <div class="stat-card pending" [class.has-items]="pendingRecipes.length > 0">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-info">
+          <div class="stat-number">{{ pendingRecipes.length }}</div>
+          <div class="stat-label">מתכונים לאישור</div>
+        </div>
+      </div>
+
+      <div class="stat-card requests" [class.has-items]="pendingUsers.length > 0">
+        <div class="stat-icon">📝</div>
+        <div class="stat-info">
+          <div class="stat-number">{{ pendingUsers.length }}</div>
+          <div class="stat-label">בקשות משתמשים</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- סיכום פעולות נדרשות -->
+    <div class="action-summary" *ngIf="pendingRecipes.length > 0 || pendingUsers.length > 0">
+      <h3>📋 פעולות ממתינות לטיפול</h3>
+      <div class="action-list">
+        <div class="action-item" *ngIf="pendingRecipes.length > 0" (click)="activeTab = 'pending-recipes'">
+          <span class="action-icon">🍽️</span>
+          <span class="action-text">יש {{ pendingRecipes.length }} מתכונים ממתינים לאישור</span>
+          <span class="action-arrow">←</span>
+        </div>
+        <div class="action-item" *ngIf="pendingUsers.length > 0" (click)="activeTab = 'pending-users'">
+          <span class="action-icon">👥</span>
+          <span class="action-text">יש {{ pendingUsers.length }} בקשות משתמשים לאישור</span>
+          <span class="action-arrow">←</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="no-actions" *ngIf="pendingRecipes.length === 0 && pendingUsers.length === 0">
+      <div class="success-icon">✅</div>
+      <h3>הכל מעולה!</h3>
+      <p>אין פעולות ממתינות כרגע. המערכת מנוהלת בצורה מושלמת.</p>
+    </div>
+  </div>
+
+  <!-- ==================== מתכונים לאישור ==================== -->
+  <div class="tab-content" *ngIf="activeTab === 'pending-recipes'">
+    <div class="section-card">
+      <div class="section-header">
+        <h2>⏳ מתכונים ממתינים לאישור</h2>
+        <span class="count-badge" *ngIf="pendingRecipes.length > 0">
+          {{ pendingRecipes.length }}
+        </span>
+      </div>
+
+      <div class="recipes-grid" *ngIf="pendingRecipes.length > 0">
+        <div class="recipe-preview-card" *ngFor="let recipe of pendingRecipes">
+          <div class="recipe-image" 
+               [style.backgroundImage]="'url(http://127.0.0.1:5000/uploads/' + recipe.image_path + ')'">
+            <div class="uploader-badge">
+              👤 {{ recipe.uploader_name }}
+            </div>
+          </div>
+
+          <div class="recipe-preview-body">
+            <h3>{{ recipe.title }}</h3>
+            <p class="recipe-description">{{ recipe.description }}</p>
+
+            <div class="recipe-info-grid">
+              <div class="info-item">
+                <span class="info-icon">⏱️</span>
+                <span>{{ recipe.prep_time }} דק'</span>
+              </div>
+              <div class="info-item">
+                <span class="info-icon">{{ getKashrutIcon(recipe.type) }}</span>
+                <span>{{ recipe.type }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-icon">📊</span>
+                <span>{{ getDifficultyText(recipe.difficulty) }}</span>
+              </div>
+            </div>
+
+            <div class="recipe-actions">
+              <button class="btn-preview" (click)="previewRecipe(recipe.id)">
+                👁️ תצוגה מקדימה
+              </button>
+              <button class="btn-approve-recipe" (click)="approveRecipe(recipe.id, recipe.title)">
+                ✓ אשר ופרסם
+              </button>
+              <button class="btn-reject-recipe" (click)="rejectRecipe(recipe.id, recipe.title)">
+                ↩️ החזר לתיקון
+              </button>
+              <button class="btn-delete-recipe" (click)="deleteRecipe(recipe.id, recipe.title)">
+                🗑️ מחק לצמיתות
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-section" *ngIf="pendingRecipes.length === 0">
+        <div class="empty-icon">📭</div>
+        <h3>אין מתכונים ממתינים</h3>
+        <p>כל המתכונים אושרו או שאין מתכונים חדשים לאישור</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== כל המתכונים (מאושרים) ==================== -->
+  <div class="tab-content" *ngIf="activeTab === 'all-recipes'">
+    <div class="section-card">
+      <div class="section-header">
+        <h2>📚 כל המתכונים המפורסמים</h2>
+        <span class="count-badge">{{ stats.approved_recipes || 0 }}</span>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" placeholder="🔍 חיפוש מתכון לפי שם, מעלה או קטגוריה...">
+      </div>
+
+      <div class="recipes-grid">
+        <!-- כאן יגיע ה-loop על כל המתכונים המאושרים -->
+        <!-- אם אתה רוצה, אוכל להוסיף את הלוגיקה ל-fetchAllRecipes -->
+        <div class="empty-section">
+          <div class="empty-icon">🍽️</div>
+          <h3>רשימת מתכונים מלאה</h3>
+          <p>כל המתכונים המאושרים והמפורסמים במערכת</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== בקשות משתמשים ==================== -->
+  <div class="tab-content" *ngIf="activeTab === 'pending-users'">
+    <div class="section-card">
+      <div class="section-header">
+        <h2>📝 בקשות משתמשים להיות מעלי תוכן</h2>
+        <span class="count-badge" *ngIf="pendingUsers.length > 0">
+          {{ pendingUsers.length }}
+        </span>
+      </div>
+
+      <div class="users-list" *ngIf="pendingUsers.length > 0">
+        <div class="user-item" *ngFor="let user of pendingUsers">
+          <div class="user-avatar">{{ getUserInitial(user.username) }}</div>
+          
+          <div class="user-details">
+            <h3>{{ user.username }}</h3>
+            <p class="user-email">📧 {{ user.email || 'אין אימייל' }}</p>
+            <p class="user-phone" *ngIf="user.phone">📱 {{ user.phone }}</p>
+            <span class="date-badge" *ngIf="user.created_at">
+              הצטרף ב-{{ formatDate(user.created_at) }}
+            </span>
+          </div>
+
+          <div class="user-actions">
+            <button class="btn-approve" (click)="approveUser(user.request_id, user.username)">
+              ✓ אשר
+            </button>
+            <button class="btn-reject" (click)="rejectUser(user.request_id, user.username)">
+              × דחה
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-section" *ngIf="pendingUsers.length === 0">
+        <div class="empty-icon">👥</div>
+        <h3>אין בקשות משתמשים</h3>
+        <p>כל הבקשות טופלו או שאין בקשות חדשות</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== כל המשתמשים ==================== -->
+  <div class="tab-content" *ngIf="activeTab === 'all-users'">
+    <div class="section-card">
+      <div class="section-header">
+        <h2>👥 ניהול כל המשתמשים</h2>
+        <span class="count-badge">{{ allUsers.length }}</span>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" placeholder="🔍 חיפוש משתמש לפי שם, אימייל או טלפון...">
+      </div>
+
+      <div class="users-list" *ngIf="allUsers.length > 0">
+        <div class="user-item-extended" *ngFor="let user of allUsers">
+          <div class="user-header-row">
+            <div class="user-main-info">
+              <div class="user-avatar-large">{{ getUserInitial(user.username) }}</div>
+              
+              <div class="user-details-extended">
+                <div class="username-with-badges">
+                  <h3>{{ user.username }}</h3>
+                  <span class="role-badge" [ngClass]="getRoleBadgeColor(user.role)">
+                    {{ user.role }}
+                  </span>
+                  <span class="status-badge blocked" *ngIf="user.is_blocked">🚫 חסום</span>
+                  <span class="status-badge approved" *ngIf="user.is_approved_uploader">✓ מעלה מורשה</span>
+                </div>
+                
+                <div class="user-contact-info">
+                  <span class="contact-item" *ngIf="user.email">📧 {{ user.email }}</span>
+                  <span class="contact-item" *ngIf="user.phone">📱 {{ user.phone }}</span>
+                </div>
+
+                <div class="user-stats-row">
+                  <span class="stat-chip">
+                    <span class="chip-icon">📚</span>
+                    {{ user.recipe_count || 0 }} מתכונים
+                  </span>
+                  <span class="stat-chip">
+                    <span class="chip-icon">📅</span>
+                    הצטרף {{ formatDate(user.created_at) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="user-actions-extended">
+              <button class="btn-unblock" *ngIf="user.is_blocked" (click)="unblockUser(user.user_id, user.username)">
+                ✅ בטל חסימה
+              </button>
+              <button class="btn-block" *ngIf="!user.is_blocked" (click)="blockUser(user.user_id, user.username)">
+                🚫 חסום משתמש
+              </button>
+              <button class="btn-delete-user" (click)="deleteUser(user.user_id, user.username)">
+                🗑️ מחק
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-section" *ngIf="allUsers.length === 0">
+        <div class="empty-icon">👥</div>
+        <h3>אין משתמשים במערכת</h3>
+        <p>לא נמצאו משתמשים רשומים</p>
+      </div>
+    </div>
+  </div>
+
+</div>

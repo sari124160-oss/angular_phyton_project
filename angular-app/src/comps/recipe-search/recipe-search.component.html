@@ -1,0 +1,99 @@
+<div class="search-page" dir="rtl">
+  <header class="search-header">
+    <div class="header-badge">חיפוש חכם</div>
+    <h1>🔍 מה יש לכם במקרר?</h1>
+    <p class="subtitle">הוסיפו רכיבים ואנחנו נמצא לכם את המתכונים המושלמים!</p>
+  </header>
+
+  <div class="search-container">
+    <div class="input-section">
+      <div class="input-group">
+        <input 
+          type="text" 
+          [(ngModel)]="ingredientInput"
+          (keyup.enter)="addIngredient()"
+          placeholder="לדוגמה: עגבניות, בצל, שום..."
+          class="modern-input"
+        />
+        <button (click)="addIngredient()" class="btn-add">
+          <span class="plus-icon">+</span>
+          הוסף
+        </button>
+      </div>
+
+      <div class="tags-container" *ngIf="userIngredients.length > 0">
+        <div class="tag" *ngFor="let ing of userIngredients; let i = index">
+          <span class="tag-text">{{ ing }}</span>
+          <button (click)="removeIngredient(i)" class="tag-remove">×</button>
+        </div>
+      </div>
+
+      <div class="search-info" *ngIf="userIngredients.length > 0">
+        <span class="info-badge">
+          🥘 {{ userIngredients.length }} רכיבים נבחרו
+        </span>
+      </div>
+    </div>
+
+    <div class="results-section">
+      <div class="loading-state" *ngIf="isLoading">
+        <div class="spinner"></div>
+        <p>מחשב את ההתאמות המושלמות...</p>
+      </div>
+
+      <div class="results-header" *ngIf="!isLoading && results.length > 0">
+        <h2>מצאנו {{ results.length }} מתכונים מתאימים!</h2>
+        <p class="results-subtitle">ממוינים לפי אחוז התאמה</p>
+      </div>
+
+      <div class="results-grid" *ngIf="!isLoading && results.length > 0">
+        <div class="result-card" 
+             *ngFor="let res of results"
+             [routerLink]="['/recipe', res.id]">
+          
+          <div class="card-image-wrapper">
+            <img [src]="SERVER_URL + res.image_path" [alt]="res.title">
+            <div class="score-badge" [class.high-score]="res.score >= 70">
+              <div class="score-number">{{ res.score }}%</div>
+              <div class="score-label">התאמה</div>
+            </div>
+          </div>
+
+          <div class="card-info">
+            <h3>{{ res.title }}</h3>
+            <div class="match-details">
+              <div class="detail-item">
+                <span class="icon">✓</span>
+                <span>{{ res.matchCount }} רכיבים זמינים</span>
+              </div>
+              <div class="detail-item missing" *ngIf="res.missingIngredients > 0">
+                <span class="icon">!</span>
+                <span>חסרים {{ res.missingIngredients }}</span>
+              </div>
+            </div>
+            <div class="recipe-meta">
+              <span class="meta-item">⏱️ {{ res.prep_time }} דקות</span>
+              <span class="meta-item difficulty">{{ getDifficultyText(res.difficulty) }}</span>
+            </div>
+            <button class="btn-view-recipe">צפו במתכון →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="!isLoading && userIngredients.length === 0">
+        <div class="empty-icon">🍳</div>
+        <h3>התחילו להוסיף רכיבים</h3>
+        <p>הקלידו רכיב ולחצו על "הוסף" או Enter</p>
+      </div>
+
+      <div class="no-results-state" *ngIf="!isLoading && userIngredients.length > 0 && results.length === 0">
+        <div class="empty-icon">😔</div>
+        <h3>לא מצאנו מתכונים מתאימים</h3>
+        <p>נסו להוסיף רכיבים נוספים או להחליף רכיבים קיימים</p>
+        <button class="btn-clear" (click)="userIngredients = []; results = []">
+          נקה הכל והתחל מחדש
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

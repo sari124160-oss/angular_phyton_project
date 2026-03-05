@@ -1,0 +1,195 @@
+<div class="details-wrapper" dir="rtl" *ngIf="recipe">
+
+  <!-- טיימר צף -->
+  <div class="timer-float" *ngIf="isTimerRunning">
+    <div class="timer-content">
+      <span class="timer-clock">{{ timerMinutes }}:{{ timerSeconds < 10 ? '0' + timerSeconds : timerSeconds }}</span>
+      <button (click)="stopTimer()">עצור</button>
+      <button (click)="startTimer(recipe.prep_time)">אתחל מחדש</button>
+    </div>
+  </div>
+
+  <!-- גריד ראשי - הפוך! -->
+  <div class="main-editorial-grid">
+    
+    <!-- פאנל ויזואלי - עכשיו בצד שמאל (order: 1) -->
+    <div class="visual-panel">
+      <div class="hero-frame">
+        <img [src]="'http://127.0.0.1:5000/uploads/' + activeImage" [alt]="recipe.title">
+      </div>
+      
+      <!-- רצועת וריאציות -->
+      <div class="variations-strip" *ngIf="variations.length > 0">
+        <img [src]="'http://127.0.0.1:5000/uploads/' + recipe.image_path" 
+             (click)="activeImage = recipe.image_path" 
+             [class.active]="activeImage === recipe.image_path"
+             alt="תמונה ראשית">
+        <img *ngFor="let v of variations" 
+             [src]="'http://127.0.0.1:5000/uploads/' + v" 
+             (click)="activeImage = v" 
+             [class.active]="activeImage === v"
+             alt="וריאציה">
+      </div>
+
+      <!-- טריגר טיימר -->
+      <div class="timer-trigger" (click)="startTimer(recipe.prep_time)" *ngIf="recipe.prep_time">
+        ⏱ הפעל טיימר הכנה ({{ recipe.prep_time }} דקות)
+      </div>
+    </div>
+
+    <!-- פאנל תוכן - עכשיו בצד ימין (order: 2) -->
+    <div class="content-panel">
+      <div class="meta-header">
+        <span class="cat-pill">{{ recipe.category || 'כללי' }}</span>
+        <span class="contact-link" (click)="sendEmailToUploader()">✉ צרי קשר עם המפרסמת</span>
+      </div>
+
+      <h1 class="main-title">{{ recipe.title }}</h1>
+      <p class="uploader-info">מתכון מאת: <strong>{{ recipe.uploader_name }}</strong></p>
+
+      <div class="editorial-divider"></div>
+
+      <!-- מידע כללי -->
+      <div class="recipe-meta-info">
+        <div class="meta-item">
+          <span class="meta-icon">⏱</span>
+          <span class="meta-label">זמן הכנה:</span>
+          <span class="meta-value">{{ recipe.prep_time }} דקות</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-icon">📊</span>
+          <span class="meta-label">רמת קושי:</span>
+          <span class="meta-value">{{ recipe.difficulty }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-icon">🍽</span>
+          <span class="meta-label">כשרות:</span>
+          <span class="meta-value">{{ recipe.type }}</span>
+        </div>
+      </div>
+
+      <div class="editorial-divider"></div>
+
+      <!-- כלים -->
+      <div class="tools-bar">
+        <div class="servings-tool">
+          <label>מספר סועדים:</label>
+          <div class="servings-btns">
+            <button [class.active]="servings === 1" (click)="servings = 1">1</button>
+            <button [class.active]="servings === 2" (click)="servings = 2">2</button>
+            <button [class.active]="servings === 4" (click)="servings = 4">4</button>
+            <button [class.active]="servings === 6" (click)="servings = 6">6</button>
+            <button [class.active]="servings === 8" (click)="servings = 8">8</button>
+          </div>
+        </div>
+        
+        <div class="stars-tool">
+          <label>דרגו את המתכון:</label>
+          <div class="stars-row">
+            <span *ngFor="let s of [1,2,3,4,5]" 
+                  (click)="submitRating(s)" 
+                  [class.filled]="s <= currentRating">★</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- רשימת מרכיבים -->
+      <div class="ingredients-list">
+        <h3>מרכיבים נבחרים</h3>
+        <ul>
+          <li *ngFor="let ing of recipe.ingredients">
+            <span class="ing-name">{{ ing.name }}</span>
+            <span class="ing-amount">{{ getAdjustedAmount(ing.amount) }} {{ ing.unit }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- כפתור מועדפים -->
+      <button class="favorite-action" (click)="toggleFavorite()" [class.is-fav]="isFavorite">
+        {{ isFavorite ? '❤ שמור באזור האישי' : '♡ הוסף לאוסף המועדפים' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- אקורדיון מתקפל -->
+  <div class="accordion-wrapper">
+    
+    <!-- אודות המתכון -->
+    <div class="accordion-item" *ngIf="recipe.description">
+      <div class="accordion-header" (click)="toggleAccordion('description')" [class.active]="openSections.description">
+        <h2 class="section-heading">אודות המתכון</h2>
+        <span class="accordion-icon">{{ openSections.description ? '−' : '+' }}</span>
+      </div>
+      <div class="accordion-content" [class.open]="openSections.description">
+        <div class="editorial-divider"></div>
+        <p class="description-text">{{ recipe.description }}</p>
+      </div>
+    </div>
+
+    <!-- הוראות הכנה -->
+    <div class="accordion-item" *ngIf="recipe.instructions">
+      <div class="accordion-header" (click)="toggleAccordion('instructions')" [class.active]="openSections.instructions">
+        <h2 class="section-heading">הוראות הכנה</h2>
+        <span class="accordion-icon">{{ openSections.instructions ? '−' : '+' }}</span>
+      </div>
+      <div class="accordion-content" [class.open]="openSections.instructions">
+        <div class="editorial-divider"></div>
+        <p class="instruction-text">{{ recipe.instructions }}</p>
+      </div>
+    </div>
+
+    <!-- טיפים והמלצות -->
+    <div class="accordion-item tips-item" *ngIf="recipe.tips">
+      <div class="accordion-header" (click)="toggleAccordion('tips')" [class.active]="openSections.tips">
+        <h2 class="section-heading">💡 טיפים והמלצות</h2>
+        <span class="accordion-icon">{{ openSections.tips ? '−' : '+' }}</span>
+      </div>
+      <div class="accordion-content tips-content" [class.open]="openSections.tips">
+        <div class="editorial-divider"></div>
+        <div class="tips-box">
+          <p class="tips-text">{{ recipe.tips }}</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- מתכונים קשורים -->
+  <section class="related-recipes-section" *ngIf="relatedRecipes.length > 0">
+    <h3 class="section-heading">אולי תאהבי גם...</h3>
+    <div class="related-grid">
+      <div class="related-item" 
+           *ngFor="let item of relatedRecipes" 
+           [routerLink]="['/recipe', item.id]">
+        <img [src]="'http://127.0.0.1:5000/uploads/' + item.image_path" [alt]="item.title">
+        <h4>{{ item.title }}</h4>
+      </div>
+    </div>
+  </section>
+
+  <!-- תגובות -->
+  <section class="feedback-section">
+    <h2 class="section-heading">תגובות וחוויות</h2>
+    
+    <div class="new-comment-box">
+      <textarea 
+        [(ngModel)]="newComment" 
+        placeholder="שתפי אותנו בחוויה שלך עם המתכון..."></textarea>
+      <button (click)="addComment()">פרסמי תגובה</button>
+    </div>
+
+    <div class="comments-feed">
+      <div class="comment-item" *ngFor="let c of comments">
+        <div class="user-avatar">{{ getInitials(c.name) }}</div>
+        <div class="comment-body">
+          <div class="comment-header">
+            <strong>{{ c.name }}</strong>
+            <span>{{ c.date }}</span>
+          </div>
+          <p>{{ c.text }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>

@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פרופיל משתמש</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .profile-header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .profile-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .profile-details h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .badge-admin {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .badge-uploader {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .badge-regular {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .content-card h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #2d3748;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .recipes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .recipe-card {
+            background: #f7fafc;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .recipe-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .recipe-card-body {
+            padding: 20px;
+        }
+
+        .recipe-card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+
+        .recipe-meta {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .recipe-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffa726 0%, #fb8c00 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .reminder-item {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border-right: 5px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .reminder-item:hover {
+            background: #edf2f7;
+        }
+
+        .reminder-item.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .reminder-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .reminder-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .message-item {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .message-item.unread {
+            background: #e6fffa;
+            border-right: 5px solid #38b2ac;
+        }
+
+        .message-item:hover {
+            background: #edf2f7;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .message-from {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .message-date {
+            font-size: 12px;
+            color: #718096;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-private {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #a0aec0;
+        }
+
+        .empty-state-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-text {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .recipes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .profile-info {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-info">
+                <div class="profile-avatar">
+                    {{ currentUser?.username?.charAt(0)?.toUpperCase() || '?' }}
+                </div>
+                <div class="profile-details">
+                    <h1>שלום, {{ currentUser?.username }}! 👋</h1>
+                    <span class="role-badge" [ngClass]="{
+                        'badge-admin': isAdmin,
+                        'badge-uploader': isUploader && !isAdmin,
+                        'badge-regular': isRegularUser
+                    }">
+                        {{ getUserRoleText() }}
+                    </span>
+                    <p style="color: #718096; margin-top: 5px;">
+                        {{ currentUser?.email || 'לא הוזן מייל' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab" [class.active]="activeTab === 'my-recipes'" (click)="activeTab = 'my-recipes'">
+                📖 המתכונים שלי
+            </button>
+            <button class="tab" [class.active]="activeTab === 'favorites'" (click)="activeTab = 'favorites'; loadFavorites()">
+                ❤️ מועדפים
+            </button>
+            <button class="tab" [class.active]="activeTab === 'reminders'" (click)="activeTab = 'reminders'; loadReminders()">
+                📝 תזכורות
+            </button>
+            <button class="tab" [class.active]="activeTab === 'messages'" (click)="activeTab = 'messages'; loadMessages()">
+                ✉️ הודעות
+                <span *ngIf="unreadMessagesCount > 0" class="badge" style="background: #ef4444; color: white; margin-right: 5px;">
+                    {{ unreadMessagesCount }}
+                </span>
+            </button>
+            <button class="tab" [class.active]="activeTab === 'settings'" (click)="activeTab = 'settings'">
+                ⚙️ הגדרות
+            </button>
+        </div>
+
+        <!-- My Recipes Tab -->
+        <div class="tab-content" [class.active]="activeTab === 'my-recipes'">
+            <div class="content-card">
+                <h2>המתכונים שלי</h2>
+
+                <div class="filter-bar">
+                    <button class="filter-btn" [class.active]="recipeFilter === 'all'" (click)="recipeFilter = 'all'; filterRecipes()">
+                        🔗 הכל
+                    </button>
+                    <button class="filter-btn" [class.active]="recipeFilter === 'published'" (click)="recipeFilter = 'published'; filterRecipes()">
+                        ✅ פורסמו
+                    </button>
+                    <button class="filter-btn" [class.active]="recipeFilter === 'pending'" (click)="recipeFilter = 'pending'; filterRecipes()">
+                        ⏳ ממתינים
+                    </button>
+                    <button class="filter-btn" [class.active]="recipeFilter === 'private'" (click)="recipeFilter = 'private'; filterRecipes()">
+                        🔒 פרטיים
+                    </button>
+                </div>
+
+                <div class="recipes-grid" *ngIf="filteredRecipes.length > 0">
+                    <div class="recipe-card" *ngFor="let recipe of filteredRecipes">
+                        <img [src]="'http://127.0.0.1:5000/uploads/' + recipe.image_path" 
+                             [alt]="recipe.title" 
+                             onerror="this.src='https://via.placeholder.com/300x200?text=No+Image'">
+                        <div class="recipe-card-body">
+                            <h3>{{ recipe.title }}</h3>
+                            <p style="color: #718096; margin-bottom: 10px;">{{ recipe.description?.substring(0, 100) }}...</p>
+                            
+                            <div class="recipe-meta">
+                                <span>{{ getKashrutIcon(recipe.type) }} {{ recipe.type }}</span>
+                                <span>⏱️ {{ recipe.prep_time }} דקות</span>
+                                <span>📊 {{ recipe.difficulty }}</span>
+                            </div>
+
+                            <div style="display: flex; gap: 5px; margin-bottom: 15px;">
+                                <span class="badge badge-approved" *ngIf="recipe.is_approved && recipe.is_public">✅ מאושר</span>
+                                <span class="badge badge-pending" *ngIf="recipe.is_public && !recipe.is_approved">⏳ ממתין</span>
+                                <span class="badge badge-private" *ngIf="!recipe.is_public">🔒 פרטי</span>
+                            </div>
+
+                            <div class="recipe-actions">
+                                <button class="btn btn-primary" (click)="editRecipe(recipe.id)">✏️ ערוך</button>
+                                <button class="btn btn-success" *ngIf="!recipe.is_public" (click)="shareRecipe(recipe.id)">🔗 פרסם</button>
+                                <button class="btn btn-danger" (click)="deleteRecipe(recipe.id)">🗑️ מחק</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="empty-state" *ngIf="filteredRecipes.length === 0">
+                    <div class="empty-state-icon">📭</div>
+                    <div class="empty-state-text">אין מתכונים להצגה</div>
+                </div>
+            </div>
+
+            <div class="content-card" *ngIf="!isUploader && !isAdmin">
+                <h2>רוצה לפרסם מתכונים? 🎯</h2>
+                <p style="margin-bottom: 20px; color: #718096;">
+                    כדי לפרסם מתכונים לקהילה, עליך לבקש אישור ממנהל המערכת
+                </p>
+                <button class="btn btn-success" (click)="requestApproval()" [disabled]="currentUser?.approval_request_pending">
+                    {{ currentUser?.approval_request_pending ? '⏳ הבקשה נשלחה' : '📤 שלח בקשה לאישור' }}
+                </button>
+            </div>
+        </div>
+
+        <!-- Favorites Tab -->
+        <div class="tab-content" [class.active]="activeTab === 'favorites'">
+            <div class="content-card">
+                <h2>המתכונים המועדפים שלי ❤️</h2>
+
+                <div class="recipes-grid" *ngIf="favoriteRecipes.length > 0">
+                    <div class="recipe-card" *ngFor="let recipe of favoriteRecipes">
+                        <img [src]="'http://127.0.0.1:5000/uploads/' + recipe.image_path" 
+                             [alt]="recipe.title"
+                             onerror="this.src='https://via.placeholder.com/300x200?text=No+Image'">
+                        <div class="recipe-card-body">
+                            <h3>{{ recipe.title }}</h3>
+                            <p style="color: #718096; margin-bottom: 10px;">{{ recipe.description?.substring(0, 100) }}...</p>
+                            
+                            <div class="recipe-meta">
+                                <span>{{ getKashrutIcon(recipe.type) }} {{ recipe.type }}</span>
+                                <span>⏱️ {{ recipe.prep_time }} דקות</span>
+                            </div>
+
+                            <div class="recipe-actions">
+                                <button class="btn btn-primary" [routerLink]="['/recipe', recipe.id]">👁️ צפה</button>
+                                <button class="btn btn-danger" (click)="removeFromFavorites(recipe.id)">💔 הסר</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="empty-state" *ngIf="favoriteRecipes.length === 0">
+                    <div class="empty-state-icon">💝</div>
+                    <div class="empty-state-text">אין לך מתכונים מועדפים עדיין</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reminders Tab -->
+        <div class="tab-content" [class.active]="activeTab === 'reminders'">
+            <div class="content-card">
+                <h2>התזכורות שלי 📝</h2>
+
+                <div class="form-group">
+                    <input type="text" 
+                           class="form-control" 
+                           placeholder="כותרת התזכורת..."
+                           [(ngModel)]="newReminderTitle">
+                </div>
+                <div class="form-group">
+                    <textarea class="form-control" 
+                              placeholder="תיאור (אופציונלי)..."
+                              [(ngModel)]="newReminderDescription"></textarea>
+                </div>
+                <button class="btn btn-success" (click)="addReminder()">➕ הוסף תזכורת</button>
+            </div>
+
+            <div class="content-card" *ngIf="reminders.length > 0">
+                <h2>רשימת תזכורות</h2>
+                <div class="reminder-item" 
+                     *ngFor="let reminder of reminders"
+                     [class.completed]="reminder.is_completed">
+                    <div class="reminder-header">
+                        <span class="reminder-title">{{ reminder.title }}</span>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-success" (click)="toggleReminderComplete(reminder)">
+                                {{ reminder.is_completed ? '↩️ בטל' : '✅ סיים' }}
+                            </button>
+                            <button class="btn btn-danger" (click)="deleteReminder(reminder.id)">🗑️</button>
+                        </div>
+                    </div>
+                    <p *ngIf="reminder.description" style="color: #718096; margin-top: 10px;">
+                        {{ reminder.description }}
+                    </p>
+                    <p style="font-size: 12px; color: #a0aec0; margin-top: 10px;">
+                        📅 {{ formatDate(reminder.created_at) }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="content-card" *ngIf="reminders.length === 0">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📝</div>
+                    <div class="empty-state-text">אין תזכורות</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages Tab -->
+        <div class="tab-content" [class.active]="activeTab === 'messages'">
+            <div class="content-card">
+                <h2>שליחת הודעה למנהל ✉️</h2>
+                <div class="form-group">
+                    <label>נושא</label>
+                    <input type="text" 
+                           class="form-control" 
+                           placeholder="נושא ההודעה..."
+                           [(ngModel)]="messageSubject">
+                </div>
+                <div class="form-group">
+                    <label>תוכן ההודעה</label>
+                    <textarea class="form-control" 
+                              placeholder="כתוב את הודעתך כאן..."
+                              [(ngModel)]="messageToAdmin"></textarea>
+                </div>
+                <button class="btn btn-success" (click)="sendMessageToAdmin()">📤 שלח הודעה</button>
+            </div>
+
+            <div class="content-card" *ngIf="messages.length > 0">
+                <h2>הודעות שקיבלתי</h2>
+                <div class="message-item" 
+                     *ngFor="let message of messages"
+                     [class.unread]="!message.is_read"
+                     (click)="markMessageRead(message)">
+                    <div class="message-header">
+                        <span class="message-from">מאת: {{ message.from }}</span>
+                        <span class="message-date">{{ formatDate(message.created_at) }}</span>
+                    </div>
+                    <div style="font-weight: 600; margin-bottom: 8px;">{{ message.subject }}</div>
+                    <div style="color: #718096;">{{ message.content }}</div>
+                </div>
+            </div>
+
+            <div class="content-card" *ngIf="messages.length === 0">
+                <div class="empty-state">
+                    <div class="empty-state-icon">✉️</div>
+                    <div class="empty-state-text">אין הודעות</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div class="tab-content" [class.active]="activeTab === 'settings'">
+            <div class="content-card">
+                <h2>שינוי סיסמה 🔐</h2>
+                <div class="form-group">
+                    <label>סיסמה ישנה</label>
+                    <input type="password" class="form-control" [(ngModel)]="oldPassword">
+                </div>
+                <div class="form-group">
+                    <label>סיסמה חדשה</label>
+                    <input type="password" class="form-control" [(ngModel)]="newPassword">
+                </div>
+                <div class="form-group">
+                    <label>אימות סיסמה חדשה</label>
+                    <input type="password" class="form-control" [(ngModel)]="confirmPassword">
+                </div>
+                <button class="btn btn-primary" (click)="changePassword()">💾 שמור סיסמה</button>
+            </div>
+
+            <div class="content-card">
+                <h2>עדכון פרטים אישיים 📝</h2>
+                <div class="form-group">
+                    <label>אימייל</label>
+                    <input type="email" 
+                           class="form-control" 
+                           [placeholder]="currentUser?.email || 'הזן אימייל'"
+                           [(ngModel)]="editEmail">
+                </div>
+                <div class="form-group">
+                    <label>טלפון</label>
+                    <input type="tel" 
+                           class="form-control" 
+                           [placeholder]="currentUser?.phone || 'הזן טלפון'"
+                           [(ngModel)]="editPhone">
+                </div>
+                <div class="form-group">
+                    <label>כתובת</label>
+                    <input type="text" 
+                           class="form-control" 
+                           [placeholder]="currentUser?.address || 'הזן כתובת'"
+                           [(ngModel)]="editAddress">
+                </div>
+                <button class="btn btn-primary" (click)="updateProfile()">💾 שמור שינויים</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

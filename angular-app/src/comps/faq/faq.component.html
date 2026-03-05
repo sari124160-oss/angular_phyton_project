@@ -1,0 +1,16 @@
+<div class="faq-container" dir="rtl">
+  <h1>שאלות ותשובות נפוצות (FAQ) ❓</h1>
+  <p class="subtitle">כל מה שרציתם לדעת על מערכת המתכונים שלנו</p>
+
+  <div class="faq-list">
+    <div *ngFor="let faq of faqs; let i = index" class="faq-item" [class.active]="faq.open">
+      <div class="faq-question" (click)="toggleFaq(i)">
+        <span>{{ faq.question }}</span>
+        <span class="icon">{{ faq.open ? '−' : '+' }}</span>
+      </div>
+      <div class="faq-answer" *ngIf="faq.open">
+        <p>{{ faq.answer }}</p>
+      </div>
+    </div>
+  </div>
+</div>

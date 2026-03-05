@@ -1,0 +1,177 @@
+<div class="add-recipe-container" dir="rtl">
+  <div class="form-card">
+    <div class="header-section">
+      <div class="icon-wrapper">👩‍🍳</div>
+      <h1>יצירת מתכון חדש</h1>
+      <p class="subtitle">שתפו את הקסם שלכם עם קהילת הגורמה שלנו</p>
+    </div>
+
+    <form (ngSubmit)="submitRecipe()" #recipeForm="ngForm">
+      
+      <div class="form-section">
+        <h3><span class="section-icon">✏️</span> פרטים כלליים</h3>
+        <div class="form-group">
+          <label>שם המתכון</label>
+          <input type="text" [(ngModel)]="recipe.title" name="title" placeholder="למשל: אסאדו בבישול איטי" required class="form-input" />
+        </div>
+        <div class="form-group">
+          <label>תיאור קצר</label>
+          <textarea [(ngModel)]="recipe.description" name="description" rows="2" placeholder="מה הופך את המתכון למיוחד?" class="form-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3><span class="section-icon">📂</span> סיווג וקטגוריה</h3>
+        <div class="grid-row three-cols">
+          <div class="form-group">
+            <label>קטגוריה ראשית</label>
+            <select [(ngModel)]="recipe.category" (change)="onMasterCategoryChange()" name="category" class="form-select" required>
+              <option value="" disabled>בחרי קטגוריה</option>
+              <option *ngFor="let master of masterCategories" [value]="master.id">{{master.name}}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>תת קטגוריה</label>
+            <select [(ngModel)]="recipe.subcategory" name="subcategory" class="form-select" [disabled]="activeSubCategories.length === 0" required>
+              <option value="" disabled>בחרי תת קטגוריה</option>
+              <option *ngFor="let sub of activeSubCategories" [value]="sub.id">{{sub.name}}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>כשרות</label>
+            <select [(ngModel)]="recipe.type" name="type" class="form-select">
+              <option value="פרווה">פרווה 🟢</option>
+              <option value="חלבי">חלבי 🥛</option>
+              <option value="בשרי">בשרי 🍖</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-row three-cols">
+          <div class="form-group">
+            <label>זמן הכנה (דקות)</label>
+            <input type="number" [(ngModel)]="recipe.prep_time" name="prep_time" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>מספר מנות</label>
+            <input type="number" [(ngModel)]="recipe.servings" name="servings" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>רמת קושי</label>
+            <select [(ngModel)]="recipe.difficulty" name="difficulty" class="form-select">
+              <option value="easy">קל</option>
+              <option value="medium">בינוני</option>
+              <option value="hard">מאתגר</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- חדש: סיווג למה מתחשק לי -->
+      <div class="form-section mood-section">
+        <h3><span class="section-icon">✨</span> תגיות חיפוש חכמות</h3>
+        <p class="helper-text">התגיות האלה יעזרו למשתמשים למצוא את המתכון במערכת "מה מתחשק לי"</p>
+        
+        <div class="grid-row two-cols">
+          <div class="form-group">
+            <label>פרופיל טעם</label>
+            <select [(ngModel)]="recipe.flavor_profile" name="flavor_profile" class="form-select">
+              <option value="">בחרי...</option>
+              <option value="sweet">מתוק 🍰</option>
+              <option value="salty">מלוח 🧂</option>
+              <option value="spicy">חריף 🌶️</option>
+              <option value="sour">חמוץ 🍋</option>
+              <option value="umami">אומאמי 🍄</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>מתאים לארוחת</label>
+            <select [(ngModel)]="recipe.meal_time" name="meal_time" class="form-select">
+              <option value="">בחרי...</option>
+              <option value="breakfast">בוקר ☀️</option>
+              <option value="lunch">צהריים 🌤️</option>
+              <option value="dinner">ערב 🌙</option>
+              <option value="snack">נשנוש 🍿</option>
+              <option value="dessert">קינוח 🍨</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-row two-cols">
+          <div class="form-group">
+            <label>שיטת בישול</label>
+            <select [(ngModel)]="recipe.cooking_method" name="cooking_method" class="form-select">
+              <option value="">בחרי...</option>
+              <option value="baking">אפייה 🔥</option>
+              <option value="frying">טיגון 🍳</option>
+              <option value="boiling">בישול 🍲</option>
+              <option value="grilling">צלייה 🔥</option>
+              <option value="steaming">אידוי 💨</option>
+              <option value="raw">ללא בישול 🥗</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>עונה</label>
+            <select [(ngModel)]="recipe.season" name="season" class="form-select">
+              <option value="">בחרי...</option>
+              <option value="summer">קיץ ☀️</option>
+              <option value="winter">חורף ❄️</option>
+              <option value="spring">אביב 🌸</option>
+              <option value="fall">סתיו 🍂</option>
+              <option value="all_year">כל השנה 🌍</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3><span class="section-icon">🛒</span> רשימת רכיבים</h3>
+        <div class="ingredients-list">
+          <div class="ingredient-row" *ngFor="let ing of ingredients; let i = index">
+            <input type="text" [(ngModel)]="ing.name" [name]="'ing_name_'+i" placeholder="שם הרכיב" class="ing-input name" />
+            <input type="number" [(ngModel)]="ing.amount" [name]="'ing_amt_'+i" placeholder="כמות" class="ing-input amount" />
+            <select [(ngModel)]="ing.unit" [name]="'ing_unit_'+i" class="ing-input unit">
+              <option value="גרם">גרם</option>
+              <option value="קילו">קילו</option>
+              <option value="כוסות">כוסות</option>
+              <option value="כפות">כפות</option>
+              <option value="יחידות">יחידות</option>
+            </select>
+            <button type="button" (click)="removeIngredient(i)" class="btn-remove">×</button>
+          </div>
+        </div>
+        <button type="button" (click)="addIngredient()" class="btn-add-ing">+ הוסף רכיב</button>
+      </div>
+
+      <div class="form-section">
+        <h3><span class="section-icon">👨‍🍳</span> שלבי הכנה</h3>
+        <textarea [(ngModel)]="recipe.instructions" name="instructions" rows="6" placeholder="תארי את תהליך ההכנה צעד אחר צעד..." class="form-textarea"></textarea>
+      </div>
+
+      <div class="form-section">
+        <h3><span class="section-icon">💡</span> טיפים והמלצות (אופציונלי)</h3>
+        <textarea [(ngModel)]="recipe.tips" name="tips" rows="3" placeholder="טיפים שימושיים, המלצות להגשה, או וריאציות למתכון..." class="form-textarea"></textarea>
+      </div>
+
+      <div class="form-section">
+        <h3><span class="section-icon">🖼️</span> תמונת המנה</h3>
+        <div class="upload-area" [class.preview-active]="imagePreview">
+          <input type="file" (change)="onFileSelected($event)" accept="image/*" id="file-upload" class="file-input" />
+          <label for="file-upload" class="upload-label">
+            <img *ngIf="imagePreview" [src]="imagePreview" class="preview-img" />
+            <div *ngIf="!imagePreview">
+              <div class="upload-icon">📸</div>
+              <p>לחץ להעלאת תמונה</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit">שמור מתכון ושלח לאישור ✨</button>
+    </form>
+  </div>
+</div>

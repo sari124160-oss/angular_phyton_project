@@ -1,0 +1,139 @@
+<div class="auth-wrapper" dir="rtl">
+  <div class="bg-animation">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+    <div class="floating-shape shape-4"></div>
+  </div>
+
+  <div class="auth-container">
+    <div class="brand-header">
+      <h1 class="brand-title">שילוב <span class="gold-accent">טעמים</span></h1>
+      <p class="brand-subtitle">קהילת המתכונים השיתופית שלך</p>
+      <div class="title-divider"></div>
+    </div>
+
+    <div class="main-auth-card">
+      <div class="form-content" *ngIf="showLogin">
+        <div class="form-header">
+          <div class="card-icon">🔐</div>
+          <h2 class="card-title">ברוכים השבים</h2>
+          <p class="card-subtitle">התחברו למטבח שלכם</p>
+        </div>
+
+        <form class="auth-form" (keyup.enter)="onLogin()">
+          <div class="input-group">
+            <label class="input-label">שם משתמש</label>
+            <div class="input-wrapper">
+              <span class="input-icon">👤</span>
+              <input type="text" class="styled-input" [(ngModel)]="login_username" name="login_username" placeholder="הזן שם משתמש" required>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">סיסמה</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔑</span>
+              <input [type]="showPassword ? 'text' : 'password'" class="styled-input" [(ngModel)]="login_password" name="login_password" placeholder="הזן סיסמה" required>
+              <span class="eye-toggle" (click)="togglePassword()">{{ showPassword ? '👁️' : '🔒' }}</span>
+            </div>
+          </div>
+
+          <button type="button" class="auth-btn login-btn" (click)="onLogin()">
+            <span class="btn-text">כניסה למערכת</span>
+          </button>
+
+          <div class="message-box" *ngIf="login_message" [class.success-msg]="login_isSuccess" [class.error-msg]="!login_isSuccess">
+            <span class="msg-icon">{{ login_isSuccess ? '✓' : '⚠' }}</span>
+            <p>{{ login_message }}</p>
+          </div>
+
+          <div class="form-footer">
+            <a href="javascript:void(0)" class="footer-link">שכחת סיסמה?</a>
+          </div>
+
+          <div class="switch-form">
+            <p>עדיין אין לך חשבון?</p>
+            <button type="button" class="switch-btn" (click)="switchToRegister()">
+              <span>הרשמה חינם</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="form-content" *ngIf="!showLogin">
+        <div class="form-header">
+          <div class="card-icon">✨</div>
+          <h2 class="card-title">הצטרפו אלינו</h2>
+          <p class="card-subtitle">צרו חשבון חדש בקהילה</p>
+        </div>
+
+        <form class="auth-form" (keyup.enter)="onRegister()">
+          <div class="input-group">
+            <label class="input-label">שם משתמש *</label>
+            <div class="input-wrapper">
+              <span class="input-icon">👤</span>
+              <input type="text" class="styled-input" [(ngModel)]="reg_username" name="reg_username" [class.input-error]="reg_usernameError" (blur)="validateUsername()" placeholder="לפחות 3 תווים">
+            </div>
+            <span class="error-text" *ngIf="reg_usernameError">{{ reg_usernameError }}</span>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">אימייל *</label>
+            <div class="input-wrapper">
+              <span class="input-icon">📧</span>
+              <input type="email" class="styled-input" [(ngModel)]="reg_email" name="reg_email" [class.input-error]="reg_emailError" (blur)="validateEmail()" placeholder="example@domain.com">
+            </div>
+            <span class="error-text" *ngIf="reg_emailError">{{ reg_emailError }}</span>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">טלפון *</label>
+            <div class="input-wrapper">
+              <span class="input-icon">📱</span>
+              <input type="tel" class="styled-input" [(ngModel)]="reg_phone" name="reg_phone" [class.input-error]="reg_phoneError" (blur)="validatePhone()" placeholder="05x-xxxxxxx">
+            </div>
+            <span class="error-text" *ngIf="reg_phoneError">{{ reg_phoneError }}</span>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">כתובת</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🏠</span>
+              <input type="text" class="styled-input" [(ngModel)]="reg_address" name="reg_address" placeholder="עיר, רחוב">
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">סיסמה *</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔑</span>
+              <input [type]="showPassword ? 'text' : 'password'" class="styled-input" [(ngModel)]="reg_password" name="reg_password" [class.input-error]="reg_passwordError" (blur)="validatePassword()">
+              <span class="eye-toggle" (click)="togglePassword()">{{ showPassword ? '👁️' : '🔒' }}</span>
+            </div>
+            <span class="error-text" *ngIf="reg_passwordError">{{ reg_passwordError }}</span>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">אימות סיסמה *</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔐</span>
+              <input [type]="showPassword ? 'text' : 'password'" class="styled-input" [(ngModel)]="reg_confirmPassword" name="reg_confirmPassword" [class.input-error]="reg_confirmPasswordError" (blur)="validateConfirmPassword()">
+            </div>
+            <span class="error-text" *ngIf="reg_confirmPasswordError">{{ reg_confirmPasswordError }}</span>
+          </div>
+
+          <button type="button" class="auth-btn register-btn" (click)="onRegister()">יצירת חשבון חדש</button>
+
+          <div class="message-box" *ngIf="reg_message" [class.success-msg]="reg_isSuccess" [class.error-msg]="!reg_isSuccess">
+            <p>{{ reg_message }}</p>
+          </div>
+
+          <div class="switch-form">
+            <p>כבר יש לך חשבון? <button type="button" class="switch-btn" (click)="switchToLogin()">התחברות</button></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

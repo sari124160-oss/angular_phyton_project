@@ -1,0 +1,228 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Assistant:wght@200;400;600;700&display=swap');
+
+:host {
+  --gold: #c5a059;
+  --rose-gold: #d4af37;
+  --charcoal: #1a1a1a;
+  --white: #ffffff;
+  --light-bg: #fafafa;
+  --posh-pink: #d4a5a5; 
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* =========================
+   Navbar - צר ואלגנטי
+========================= */
+.navbar {
+  background: linear-gradient(135deg, var(--charcoal) 0%, #2d2d2d 100%);
+  padding: 0 40px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 3px solid;
+  border-image: linear-gradient(90deg, var(--gold), var(--rose-gold), var(--gold)) 1;
+  animation: fadeInDown 0.6s ease;
+  font-family: 'Assistant', sans-serif;
+}
+
+.nav-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1800px;
+  margin: 0 auto;
+  min-height: 80px;
+}
+
+/* =========================
+   לוגו
+========================= */
+.logo-container {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  z-index: 1001;
+}
+
+.logo-image {
+  width: 160px;
+  height: auto;
+  filter: drop-shadow(0 4px 12px rgba(197, 160, 89, 0.6));
+  transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.logo-container:hover .logo-image {
+  transform: scale(1.1) rotate(-3deg);
+}
+
+/* =========================
+   ניתובים מרכזיים
+========================= */
+.nav-links-center {
+  display: flex;
+  list-style: none;
+  align-items: center;
+  gap: 25px;
+}
+
+.nav-links-center li a {
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 10px 5px;
+  display: block;
+  transition: all 0.4s ease;
+  position: relative;
+}
+
+/* --- נצנוץ טקסט --- */
+.nav-links-center li a:hover,
+.active-link {
+  background: linear-gradient(90deg, #fff, var(--gold), #fff);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer-text 1.5s linear infinite;
+  text-shadow: 0 0 10px rgba(197, 160, 89, 0.3);
+}
+
+/* קו נצנוץ עליון */
+.nav-links-center li a::before {
+  content: '';
+  position: absolute;
+  top: -15px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--rose-gold), var(--gold));
+  background-size: 200% 100%;
+  transform: scaleX(0);
+  transition: transform 0.4s ease;
+  animation: shimmer-line 3s linear infinite;
+}
+
+.nav-links-center li a:hover::before,
+.active-link::before {
+  transform: scaleX(1);
+}
+
+/* =========================
+   התחברות / הרשמה
+========================= */
+.login-link {
+  color: white !important;
+  border: 2px solid var(--gold);
+  padding: 10px 25px !important;
+  border-radius: 50px;
+  background: linear-gradient(135deg, var(--gold), var(--rose-gold), var(--gold));
+  background-size: 200% 100%;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 0 15px rgba(197, 160, 89, 0.5);
+  animation: shimmer-text 2s linear infinite, login-pulse 2s infinite;
+  transition: all 0.4s ease;
+}
+
+.login-link:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 0 25px rgba(197, 160, 89, 0.8);
+}
+
+/* =========================
+   משתמש מחובר
+========================= */
+.user-logged {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.username {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+/* אזור אישי */
+.profile-btn {
+  background: linear-gradient(135deg, var(--posh-pink), #8e6d6d);
+  color: white;
+  border: 1px solid var(--gold);
+  padding: 8px 18px;
+  border-radius: 50px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  animation: floatUp 0.6s ease-out, glow-pulse 2s infinite;
+}
+
+/* כפתור התנתקות – תוספת בלי למחוק כלום */
+.logout-btn {
+  background: transparent;
+  border: 1px solid var(--white);
+  color: var(--white);
+  padding: 6px 16px;
+  border-radius: 50px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.logout-btn:hover {
+  background: var(--white);
+  color: var(--charcoal);
+}
+
+/* =========================
+   אנימציות (שלך + משולב)
+========================= */
+@keyframes shimmer-text { 
+  0% { background-position: 0% 50%; } 
+  100% { background-position: 200% 50%; } 
+}
+
+@keyframes shimmer-line { 
+  0%, 100% { background-position: 0% 50%; } 
+  50% { background-position: 200% 50%; } 
+}
+
+@keyframes login-pulse { 
+  0% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.4); } 
+  70% { box-shadow: 0 0 0 15px rgba(197, 160, 89, 0); } 
+  100% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0); } 
+}
+
+@keyframes glow-pulse { 
+  0%, 100% { opacity: 1; } 
+  50% { opacity: 0.8; box-shadow: 0 0 15px var(--posh-pink); } 
+}
+
+@keyframes floatUp { 
+  from { opacity: 0; transform: translateY(10px); } 
+  to { opacity: 1; transform: translateY(0); } 
+}
+
+@keyframes fadeInDown { 
+  from { opacity: 0; transform: translateY(-20px); } 
+  to { opacity: 1; transform: translateY(0); } 
+}
+
+/* כוכב ללינק פעיל */
+.active-link::after {
+  content: '✦';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--gold);
+  font-size: 0.7rem;
+  animation: twinkle-star 2s infinite;
+}
+
+@keyframes twinkle-star { 
+  0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); } 
+  50% { opacity: 0.3; transform: translateX(-50%) scale(1.2); } 
+}

@@ -1,0 +1,242 @@
+<div class="gallery-wrapper" dir="rtl">
+  
+  <!-- Hero Slider -->
+  <section class="hero-slider">
+    <div class="slide" *ngFor="let s of slides; let i = index" 
+         [class.active]="i === currentSlide" 
+         [style.backgroundImage]="'url(' + s.img + ')'">
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        <h1 class="brand-logo-hero">שילוב <span class="gold-text">טעמים</span></h1>
+        <h2 class="slide-text">{{ s.text }}</h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- כפתורי חיפוש מיוחדים -->
+  <header class="boutique-header">
+    <div class="special-search-btns">
+      <button class="magic-btn fridge" (click)="showFridgeModal = true">
+        🧊 מה יש במקרר? 
+        <span class="count-badge" *ngIf="selectedIngredients.length">{{selectedIngredients.length}}</span>
+      </button>
+      <button class="magic-btn mood" (click)="showMoodModal = true">✨ מה מתחשק לי?</button>
+    </div>
+
+    <!-- פס סינון -->
+    <div class="filter-bar">
+      <div class="search-box">
+        <input type="text" [(ngModel)]="searchQuery" (input)="onSearchChange()" placeholder="חפש שם מתכון...">
+      </div>
+      
+      <div class="select-box">
+        <select [(ngModel)]="selectedType" (change)="onFilterChange()">
+          <option value="all">כל הכשרויות</option>
+          <option value="בשרי">בשרי 🍖</option>
+          <option value="חלבי">חלבי 🥛</option>
+          <option value="פרווה">פרווה 🟢</option>
+        </select>
+      </div>
+
+      <div class="select-box">
+        <select [(ngModel)]="selectedDifficulty" (change)="onFilterChange()">
+          <option value="all">כל הרמות</option>
+          <option value="easy">קל 😊</option>
+          <option value="medium">בינוני 🤔</option>
+          <option value="hard">מאתגר 💪</option>
+        </select>
+      </div>
+
+      <div class="range-box">
+        <label>עד {{ maxTime }} דק'</label>
+        <input type="range" min="10" max="180" step="10" [(ngModel)]="maxTime" (input)="onFilterChange()">
+      </div>
+
+      <div class="select-box">
+        <select [(ngModel)]="sortBy" (change)="onFilterChange()">
+          <option value="newest">🆕 הכי חדש</option>
+          <option value="rating">⭐ דירוג גבוה</option>
+          <option value="prep_time">⏱️ זמן הכנה</option>
+          <option value="ingredients" *ngIf="selectedIngredients.length > 0">🔍 התאמה</option>
+        </select>
+      </div>
+
+      <button class="reset-btn-link" (click)="resetFilters()">איפוס</button>
+    </div>
+  </header>
+
+  <!-- קטגוריות ראשיות -->
+  <section class="cat-area">
+    <div class="section-title-wrapper">
+      <h2 class="section-main-title">COLLECTIONS</h2>
+      <div class="title-line"></div>
+    </div>
+    <div class="cat-grid-4">
+      <div class="cat-card-item" (click)="resetFilters()" [class.active]="selectedMaster === 'all'">
+        <div class="cat-img-layer all-recipes-bg"></div>
+        <div class="cat-label-static">ALL</div>
+      </div>
+      <div class="cat-card-item" *ngFor="let master of masterCategories" 
+           (click)="selectMaster(master)" [class.active]="selectedMaster === master.id">
+        <div class="cat-img-layer" [style.backgroundImage]="'url(' + master.img + ')'"></div>
+        <div class="cat-label-static">{{master.name}}</div>
+        <div class="cat-hover-reveal">
+          <div class="inner-frame">
+            <span class="frame-title">{{master.name}}</span>
+            <div class="sub-links">
+              <button *ngFor="let sub of master.subs" (click)="setCategory(sub.id); $event.stopPropagation()">
+                {{ sub.name }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- אזור המתכונים -->
+  <main class="recipe-section">
+    <div class="results-info">
+      <h2 class="dynamic-title">{{ getFilterTitle() }}</h2>
+      <div class="results-meta">
+        <span class="result-count">{{ filteredRecipes.length }} מתכונים</span>
+        <span class="sort-label">מיון: {{ sortBy === 'newest' ? 'חדש ביותר' : sortBy === 'rating' ? 'דירוג גבוה' : sortBy === 'prep_time' ? 'זמן הכנה' : 'התאמה' }}</span>
+      </div>
+      <div class="results-divider"></div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>טוען מתכונים...</p>
+    </div>
+
+    <!-- גריד מתכונים -->
+    <div class="recipe-grid-layout" *ngIf="!isLoading && filteredRecipes.length > 0">
+      <div class="boutique-recipe-card" *ngFor="let r of filteredRecipes" [routerLink]="['/recipe', r.id]">
+        <div class="img-holder">
+          <img [src]="SERVER_URL + r.image_path" [alt]="r.title">
+          
+          <!-- Badge התאמה -->
+          <div class="match-badge" *ngIf="selectedIngredients.length > 0 && r.matchScore > 0">
+            {{ r.matchScore }}% התאמה
+          </div>
+
+          <!-- Badge כשרות -->
+          <div class="type-badge">{{ r.type }}</div>
+          
+          <!-- כפתור מועדפים -->
+          <button class="love-btn" (click)="toggleFavorite($event, r.id)">❤</button>
+        </div>
+        
+        <div class="card-info">
+          <h3>{{ r.title }}</h3>
+          
+          <!-- דירוג -->
+          <div class="rating-display" *ngIf="r.average_rating > 0">
+            <span class="stars">{{ getStars(r.average_rating) }}</span>
+            <span class="rating-num">{{ r.average_rating }}</span>
+            <span class="rating-count">({{ r.rating_count }})</span>
+          </div>
+          
+          <!-- מידע נוסף -->
+          <div class="meta-row">
+            <span>🕒 {{ r.prep_time }} דק'</span>
+            <span class="dot"></span>
+            <span>📊 {{ getDifficultyText(r.difficulty) }}</span>
+          </div>
+          
+          <!-- אם יש התאמת רכיבים -->
+          <div class="ingredients-match" *ngIf="selectedIngredients.length > 0 && r.matchCount > 0">
+            <span class="match-icon">✓</span>
+            <span>{{ r.matchCount }} רכיבים זמינים</span>
+            <span class="missing" *ngIf="r.missingCount > 0"> • חסרים {{ r.missingCount }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State מעוצב -->
+    <div class="empty-section-boutique" *ngIf="!isLoading && filteredRecipes.length === 0">
+      <div class="empty-container">
+        <div class="empty-icon-circle">
+          <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 2l2.01 18.23L12 22l6.99-1.77L21 2H3zm14 6h-4.03l.13 1.26h3.77l-.36 4.03-3.51.95v.01l-3.51-.95-.24-2.66h1.72l.12 1.36 1.91.52.01-.01 1.91-.52.2-2.28h-6.14l-.39-4.29h7.87L17 6z"/>
+          </svg>
+        </div>
+        
+        <h3 class="empty-title">לא מצאנו מתכונים מתאימים</h3>
+        
+        <p class="empty-desc">
+          <span *ngIf="selectedIngredients.length > 0">
+            אין מתכונים עם הרכיבים שבחרת. נסה להוסיף פחות רכיבים או לנקות את החיפוש.
+          </span>
+          <span *ngIf="searchQuery">
+            אולי יש שגיאת כתיב בחיפוש? נסה מילים אחרות.
+          </span>
+          <span *ngIf="!selectedIngredients.length && !searchQuery">
+            נסה לשנות את הפילטרים שבחרת או לאפס את החיפוש.
+          </span>
+        </p>
+        
+        <div class="empty-actions">
+          <button class="btn-reset-primary" (click)="resetFilters()">
+            🔄 איפוס חיפוש
+          </button>
+          <button class="btn-back-categories" (click)="scrollToTop()">
+            📂 חזרה לקטגוריות
+          </button>
+        </div>
+        
+        <!-- הצעות -->
+        <div class="empty-suggestions" *ngIf="selectedIngredients.length === 0">
+          <p class="suggestions-title">רעיונות לחיפוש:</p>
+          <div class="suggestion-tags">
+            <button class="suggestion-tag" (click)="selectMaster(masterCategories[0])">מנות עיקריות</button>
+            <button class="suggestion-tag" (click)="selectMaster(masterCategories[2])">אפייה</button>
+            <button class="suggestion-tag" (click)="selectMaster(masterCategories[1])">סלטים</button>
+            <button class="suggestion-tag" (click)="showFridgeModal = true">חיפוש לפי רכיבים</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal חיפוש במקרר -->
+  <div class="modal-overlay" *ngIf="showFridgeModal" (click)="showFridgeModal = false">
+    <div class="boutique-modal" (click)="$event.stopPropagation()">
+      <button class="close-modal-x" (click)="showFridgeModal = false">×</button>
+      
+      <h3>🧊 מה יש במקרר?</h3>
+      <p>הוסף רכיבים שיש לך בבית ונמצא מתכון מתאים:</p>
+      
+      <div class="fridge-input-wrap">
+        <div class="autocomplete-wrapper">
+          <input type="text" 
+                 [(ngModel)]="fridgeInput" 
+                 (input)="onFridgeInputChange()" 
+                 (keyup.enter)="addIngredient()" 
+                 placeholder="לדוגמה: ביצים, קמח...">
+          
+          <!-- רשימת הצעות -->
+          <ul class="suggestions-list" *ngIf="filteredSuggestions.length > 0">
+            <li *ngFor="let s of filteredSuggestions" (click)="addIngredient(s)">{{ s }}</li>
+          </ul>
+        </div>
+        <button (click)="addIngredient()" class="btn-add-ing">הוסף</button>
+      </div>
+
+      <!-- רכיבים שנבחרו -->
+      <div class="tags-cloud">
+        <span class="tag" *ngFor="let ing of selectedIngredients; let i = index">
+          {{ing}} <i (click)="removeIngredient(i)" class="remove-x">✕</i>
+        </span>
+      </div>
+      
+      <button class="close-modal" (click)="showFridgeModal = false">
+        צפה ב-{{ filteredRecipes.length }} תוצאות
+      </button>
+    </div>
+  </div>
+
+</div>
